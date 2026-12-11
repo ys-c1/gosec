@@ -1,0 +1,2 @@
++ go test -race -count=1 ./internal/userns/
+ok  	gosec/internal/userns	1.541s

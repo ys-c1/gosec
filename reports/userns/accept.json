@@ -1,0 +1,122 @@
+{
+  "tool": "gosec-cmd/usernscheck",
+  "generated_at": "2026-12-12T04:37:12+08:00",
+  "go_version": "go1.26.8",
+  "goos": "linux",
+  "goarch": "amd64",
+  "overall_pass": true,
+  "gate_count": 7,
+  "pass_count": 7,
+  "gates": [
+    {
+      "id": "no_overlap",
+      "name": "映射不重叠",
+      "criterion": "映射不重叠（内侧与宿主侧均无交集）",
+      "pass": true,
+      "threshold": "冲突映射 100% 拒绝；合法表 0 误报",
+      "measured": "冲突用例 2/2 拒绝，相邻表通过，5000 段混合长度分配无重叠（宿主池游标至 47640264）",
+      "metrics": {
+        "allocator_grants": 5000,
+        "clash_cases_rejected": 2,
+        "outside_cursor_end": 47640264
+      }
+    },
+    {
+      "id": "root_separation",
+      "name": "容器 root 与宿主 root 不重合",
+      "criterion": "容器内 uid 0 不得映射到宿主 uid 0（含长度 1 边界）",
+      "pass": true,
+      "threshold": "root 重合映射 100% 拒绝；安全映射 RootOutside != 0",
+      "measured": "3 个 root 重合攻击（含 length=1）全部拒绝；3 个标准映射 root→宿主 100000",
+      "metrics": {
+        "attack_maps_rejected": 3,
+        "secure_root_outside": 100000
+      }
+    },
+    {
+      "id": "incident_300",
+      "name": "300 次操作事故复现",
+      "criterion": "旧映射下 300 次操作改到 300 个宿主文件；修复后越权写为 0",
+      "pass": true,
+      "threshold": "legacy 文件被改=300（复现）；secure 越权写=0、被改文件=0",
+      "measured": "旧映射: 放行 300/300、改文件 300；安全映射: 拒绝 300/300、改文件 0",
+      "metrics": {
+        "legacy_allowed": 300,
+        "legacy_files_modified": 300,
+        "secure_denied": 300,
+        "secure_files_modified": 0,
+        "secure_resolved_root": 100000
+      }
+    },
+    {
+      "id": "check_latency",
+      "name": "映射检查 ≤ 0.02ms",
+      "criterion": "单次映射检查 p95 ≤ 20µs（0.02 毫秒）",
+      "pass": true,
+      "threshold": "p95 \u003c= 20000 ns",
+      "measured": "多段表 median 13.2ns p95 15.6ns p99 24.5ns；length=1 p95 3.9ns",
+      "metrics": {
+        "batch": 2000,
+        "best_ns": 11.7,
+        "length1_p95_ns": 3.9,
+        "median_ns": 13.2,
+        "p95_ns": 15.6,
+        "p99_ns": 24.5,
+        "samples": 2001,
+        "threshold_ns": 20000
+      }
+    },
+    {
+      "id": "resident_memory",
+      "name": "常驻内存 ≤ 8MB",
+      "criterion": "映射组件结构占用与最小常驻检查进程 VmHWM 均 ≤ 8 MiB",
+      "pass": true,
+      "threshold": "retained/HeapAlloc \u003c 8 MiB；resident-probe VmHWM \u003c= 8 MiB",
+      "measured": "2 万段 retained 0.563 MiB、活堆 0.882 MiB；常驻探针(1 万容器) VmRSS 4.195/VmHWM 4.410 MiB",
+      "metrics": {
+        "grants": 20000,
+        "heapalloc_bytes": 924440,
+        "heapalloc_mib": 0.882,
+        "limit_bytes": 8388608,
+        "probe_containers": 10000,
+        "probe_retained_mib": 0.274,
+        "probe_vmhwm_kb": 4516,
+        "probe_vmhwm_mib": 4.41,
+        "probe_vmrss_kb": 4296,
+        "retained_bytes": 590136,
+        "retained_mib": 0.563
+      }
+    },
+    {
+      "id": "concurrent_consistency",
+      "name": "并发启动映射一致",
+      "criterion": "并发启动拿到的映射无重叠、无缺失，观测结论一致",
+      "pass": true,
+      "threshold": "8000 次并发分配 = [base,base+8000) 排列；不一致 0",
+      "measured": "32 worker×250=8000 次并发分配构成连续槽位排列；1280000 次并发只读不一致 0",
+      "metrics": {
+        "allocations": 8000,
+        "allocator_check": "pass",
+        "missing_slots": 0,
+        "per_worker": 250,
+        "read_mismatches": 0,
+        "read_probes": 1280000,
+        "workers": 32
+      }
+    },
+    {
+      "id": "length_one_boundary",
+      "name": "映射长度为 1 边界不退化",
+      "criterion": "Length==1 的单点映射正确且性能不退化",
+      "pass": true,
+      "threshold": "length=1 判定正确；平均耗时 \u003c 20µs",
+      "measured": "5 万次 length=1 分配平均 76ns；length=1 检查最佳平均 3ns",
+      "metrics": {
+        "alloc_avg_ns": 76,
+        "check_best_avg_ns": 3,
+        "length_one_allocations": 50000,
+        "threshold_ns": 20000
+      }
+    }
+  ]
+}

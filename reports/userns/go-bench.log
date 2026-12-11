@@ -1,0 +1,13 @@
++ go test -bench=Benchmark -run=^$ -benchtime=200ms ./internal/userns/
+goos: linux
+goarch: amd64
+pkg: gosec/internal/userns
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkValid-16                    	154738304	         1.539 ns/op
+BenchmarkOverlaps-16                 	133434652	         1.834 ns/op
+BenchmarkValidateTable-16            	17153647	        14.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidateLengthOne-16        	61459729	         3.972 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTableResolve-16             	178596754	         1.333 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllocatorAllocateRoot-16    	 4935370	        45.03 ns/op	     133 B/op	       0 allocs/op
+PASS
+ok  	gosec/internal/userns	1.946s

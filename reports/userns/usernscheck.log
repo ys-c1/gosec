@@ -1,0 +1,13 @@
++ go run ./cmd/usernscheck
+userns 验收量化门禁
+===================
+[PASS] no_overlap             门槛=冲突映射 100% 拒绝；合法表 0 误报 实测=冲突用例 2/2 拒绝，相邻表通过，5000 段混合长度分配无重叠（宿主池游标至 47640264）
+[PASS] root_separation        门槛=root 重合映射 100% 拒绝；安全映射 RootOutside != 0 实测=3 个 root 重合攻击（含 length=1）全部拒绝；3 个标准映射 root→宿主 100000
+[PASS] incident_300           门槛=legacy 文件被改=300（复现）；secure 越权写=0、被改文件=0 实测=旧映射: 放行 300/300、改文件 300；安全映射: 拒绝 300/300、改文件 0
+[PASS] check_latency          门槛=p95 <= 20000 ns    实测=多段表 median 13.7ns p95 16.5ns p99 23.8ns；length=1 p95 3.9ns
+[PASS] resident_memory        门槛=retained/HeapAlloc < 8 MiB；resident-probe VmHWM <= 8 MiB 实测=2 万段 retained 0.563 MiB、活堆 0.882 MiB；常驻探针(1 万容器) VmRSS 4.145/VmHWM 4.410 MiB
+[PASS] concurrent_consistency 门槛=8000 次并发分配 = [base,base+8000) 排列；不一致 0 实测=32 worker×250=8000 次并发分配构成连续槽位排列；1280000 次并发只读不一致 0
+[PASS] length_one_boundary    门槛=length=1 判定正确；平均耗时 < 20µs 实测=5 万次 length=1 分配平均 59ns；length=1 检查最佳平均 3ns
+
+报告已写入 reports/userns/accept.json 与 reports/userns/summary.json
+总门禁 7/7 通过，overall_pass=true

@@ -1,0 +1,52 @@
+{
+  "tool": "gosec-cmd/usernscheck",
+  "generated_at": "2026-12-12T04:37:12+08:00",
+  "go_version": "go1.26.8",
+  "overall_pass": true,
+  "gate_count": 7,
+  "pass_count": 7,
+  "gates": [
+    {
+      "id": "no_overlap",
+      "name": "映射不重叠",
+      "pass": true,
+      "measured": "冲突用例 2/2 拒绝，相邻表通过，5000 段混合长度分配无重叠（宿主池游标至 47640264）"
+    },
+    {
+      "id": "root_separation",
+      "name": "容器 root 与宿主 root 不重合",
+      "pass": true,
+      "measured": "3 个 root 重合攻击（含 length=1）全部拒绝；3 个标准映射 root→宿主 100000"
+    },
+    {
+      "id": "incident_300",
+      "name": "300 次操作事故复现",
+      "pass": true,
+      "measured": "旧映射: 放行 300/300、改文件 300；安全映射: 拒绝 300/300、改文件 0"
+    },
+    {
+      "id": "check_latency",
+      "name": "映射检查 ≤ 0.02ms",
+      "pass": true,
+      "measured": "多段表 median 13.2ns p95 15.6ns p99 24.5ns；length=1 p95 3.9ns"
+    },
+    {
+      "id": "resident_memory",
+      "name": "常驻内存 ≤ 8MB",
+      "pass": true,
+      "measured": "2 万段 retained 0.563 MiB、活堆 0.882 MiB；常驻探针(1 万容器) VmRSS 4.195/VmHWM 4.410 MiB"
+    },
+    {
+      "id": "concurrent_consistency",
+      "name": "并发启动映射一致",
+      "pass": true,
+      "measured": "32 worker×250=8000 次并发分配构成连续槽位排列；1280000 次并发只读不一致 0"
+    },
+    {
+      "id": "length_one_boundary",
+      "name": "映射长度为 1 边界不退化",
+      "pass": true,
+      "measured": "5 万次 length=1 分配平均 76ns；length=1 检查最佳平均 3ns"
+    }
+  ]
+}

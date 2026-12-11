@@ -1,0 +1,79 @@
+
+==== [1/8] 环境与工具链 ====
+go version go1.26.8 linux/amd64
+Linux Linux 6.18.54.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct  6 19:13:07 UTC 2026 x86_64 GNU/Linux
+
+==== [2/8] gofmt 格式检查（无输出即合格） ====
+gofmt 全部合格
+
+==== [3/8] go vet 全仓库静态检查 ====
++ go vet ./...
+
+==== [4/8] 全仓库编译 ====
++ go build ./...
+
+==== [5/8] 全仓库单元测试（-count=1） ====
++ go test -count=1 ./...
+?   	gosec/cmd/sec	[no test files]
+?   	gosec/cmd/usernscheck	[no test files]
+ok  	gosec/internal/aslr	0.007s
+ok  	gosec/internal/audit	0.005s
+ok  	gosec/internal/authfail	0.008s
+ok  	gosec/internal/cap	0.008s
+ok  	gosec/internal/cipher	0.005s
+ok  	gosec/internal/coredump	0.007s
+ok  	gosec/internal/devaccess	0.004s
+ok  	gosec/internal/entropy	0.004s
+ok  	gosec/internal/firewall	0.003s
+ok  	gosec/internal/integrity	0.002s
+ok  	gosec/internal/keyring	0.002s
+ok  	gosec/internal/label	0.003s
+ok  	gosec/internal/memlock	0.003s
+ok  	gosec/internal/perm	0.002s
+ok  	gosec/internal/privdrop	0.002s
+ok  	gosec/internal/ptrace	0.002s
+ok  	gosec/internal/quarantine	0.002s
+ok  	gosec/internal/seccomp	0.002s
+ok  	gosec/internal/token	0.002s
+ok  	gosec/internal/userns	0.083s
+
+==== [6/8] userns 包竞态检测（-race，并发一致性口径） ====
++ go test -race -count=1 ./internal/userns/
+ok  	gosec/internal/userns	1.541s
+
+==== [7/8] 基准（检查热路径/长度 1 边界/分配器） ====
++ go test -bench=Benchmark -run=^$ -benchtime=200ms ./internal/userns/
+goos: linux
+goarch: amd64
+pkg: gosec/internal/userns
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkValid-16                    	154738304	         1.539 ns/op
+BenchmarkOverlaps-16                 	133434652	         1.834 ns/op
+BenchmarkValidateTable-16            	17153647	        14.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkValidateLengthOne-16        	61459729	         3.972 ns/op	       0 B/op	       0 allocs/op
+BenchmarkTableResolve-16             	178596754	         1.333 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAllocatorAllocateRoot-16    	 4935370	        45.03 ns/op	     133 B/op	       0 allocs/op
+PASS
+ok  	gosec/internal/userns	1.946s
+
+==== [8/8] 量化门禁 cmd/usernscheck（写 accept.json/summary.json） ====
++ go run ./cmd/usernscheck
+userns 验收量化门禁
+===================
+[PASS] no_overlap             门槛=冲突映射 100% 拒绝；合法表 0 误报 实测=冲突用例 2/2 拒绝，相邻表通过，5000 段混合长度分配无重叠（宿主池游标至 47640264）
+[PASS] root_separation        门槛=root 重合映射 100% 拒绝；安全映射 RootOutside != 0 实测=3 个 root 重合攻击（含 length=1）全部拒绝；3 个标准映射 root→宿主 100000
+[PASS] incident_300           门槛=legacy 文件被改=300（复现）；secure 越权写=0、被改文件=0 实测=旧映射: 放行 300/300、改文件 300；安全映射: 拒绝 300/300、改文件 0
+[PASS] check_latency          门槛=p95 <= 20000 ns    实测=多段表 median 13.7ns p95 16.5ns p99 23.8ns；length=1 p95 3.9ns
+[PASS] resident_memory        门槛=retained/HeapAlloc < 8 MiB；resident-probe VmHWM <= 8 MiB 实测=2 万段 retained 0.563 MiB、活堆 0.882 MiB；常驻探针(1 万容器) VmRSS 4.145/VmHWM 4.410 MiB
+[PASS] concurrent_consistency 门槛=8000 次并发分配 = [base,base+8000) 排列；不一致 0 实测=32 worker×250=8000 次并发分配构成连续槽位排列；1280000 次并发只读不一致 0
+[PASS] length_one_boundary    门槛=length=1 判定正确；平均耗时 < 20µs 实测=5 万次 length=1 分配平均 59ns；length=1 检查最佳平均 3ns
+
+报告已写入 reports/userns/accept.json 与 reports/userns/summary.json
+总门禁 7/7 通过，overall_pass=true
+
+==== 门禁 JSON 结论 ====
+  "overall_pass": true,
+summary.json 中 pass=true 的门禁数: 7
+
+==== 全部验收步骤完成：PASS ====
+产物目录: /home/ys/feedback/uidreczz28kBqGTkxod/reports/userns
