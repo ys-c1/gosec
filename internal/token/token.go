@@ -1,7 +1,7 @@
 // Package token 做令牌有效期与吊销检查。
 package token
 
-// Token 是一张令牌。
+// Token 是一张令牌（纯值，保留以兼容既有调用方）。
 type Token struct {
 	ID      string
 	Expire  int
