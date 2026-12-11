@@ -3,8 +3,8 @@ package cipher
 
 // Spec 是算法规格。
 type Spec struct {
-	Name     string
-	KeyBits  int
+	Name       string
+	KeyBits    int
 	Deprecated bool
 }
 
