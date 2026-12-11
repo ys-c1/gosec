@@ -8,13 +8,18 @@ type Pair struct {
 	Target  string
 }
 
-// Allowed 判断主体能否访问客体：标签相等或主体标签更高。
+// Allowed 判断主体能否访问客体：主体标签必须满足要求标签，
+// 且主体与客体的归属标签完全相等。归属标签逐字节全量比对，
+// 只差最后一位也判为不同属，不做前缀或截断匹配。
 func Allowed(subject, object, required string) bool {
-	if subject == required {
-		return true
+	if subject != required {
+		return false
 	}
-	return subject == required && object == required
+	return subject == object
 }
+
+// AllowedPair 按 Pair 判定主体能否访问客体，语义同 Allowed。
+func AllowedPair(p Pair) bool { return Allowed(p.Subject, p.Object, p.Target) }
 
 // Dominates 判断标签等级是否高于等于要求。
 func Dominates(level, required int) bool { return level >= required }
