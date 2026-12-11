@@ -3,8 +3,8 @@ package aslr
 
 // Level 是随机化档位。
 type Level struct {
-	Name  string
-	Bits  int
+	Name string
+	Bits int
 }
 
 // Weak 返回位宽低于阈值的档位名。
