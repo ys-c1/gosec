@@ -1,0 +1,23 @@
+=== RUN   TestAcceptance_OrderCorrectGroupsBeforeUser
+--- PASS: TestAcceptance_OrderCorrectGroupsBeforeUser (0.00s)
+=== RUN   TestAcceptance_Incident300ReadsAndZeroResidual
+--- PASS: TestAcceptance_Incident300ReadsAndZeroResidual (0.00s)
+=== RUN   TestAcceptance_DropFailureIsReported
+--- PASS: TestAcceptance_DropFailureIsReported (0.00s)
+=== RUN   TestAcceptance_DropLatencyUnderOneMillisecond
+    acceptance_test.go:193: Drop 端到端（含初始凭据构造）平均 942ns，p95 2712ns（2.712µs），p99 4655ns；门槛 1ms，余量 369 倍
+    acceptance_test.go:215: HalfDrop(32) p95 10218ns，门槛 1ms
+--- PASS: TestAcceptance_DropLatencyUnderOneMillisecond (0.10s)
+=== RUN   TestAcceptance_ResidentMemoryUnder8MB
+    acceptance_test.go:236: 10000 次启动观测集保守保留 1920000 字节 = 1.831 MiB；GC 后 HeapAlloc=1.892 MiB（上限 8 MiB）
+--- PASS: TestAcceptance_ResidentMemoryUnder8MB (0.08s)
+=== RUN   TestAcceptance_ConcurrentLaunchesConsistent
+--- PASS: TestAcceptance_ConcurrentLaunchesConsistent (0.01s)
+=== RUN   TestAcceptance_HalfDropBoundaryNoDegradation
+--- PASS: TestAcceptance_HalfDropBoundaryNoDegradation (0.01s)
+=== RUN   TestAcceptance_RealKernelGroupRuleMatchesModel
+--- PASS: TestAcceptance_RealKernelGroupRuleMatchesModel (0.00s)
+=== RUN   TestAcceptance_RealProbeJSONNonRoot
+--- PASS: TestAcceptance_RealProbeJSONNonRoot (0.00s)
+PASS
+ok  	gosec/internal/privdrop	0.200s

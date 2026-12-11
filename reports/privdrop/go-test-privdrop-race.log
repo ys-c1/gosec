@@ -1,0 +1,2 @@
++ go test -race -count=1 ./internal/privdrop/
+ok  	gosec/internal/privdrop	1.747s

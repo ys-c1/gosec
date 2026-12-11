@@ -1,0 +1,22 @@
+?   	gosec/cmd/privdropcheck	[no test files]
+?   	gosec/cmd/sec	[no test files]
+ok  	gosec/internal/aslr	1.014s
+ok  	gosec/internal/audit	1.017s
+ok  	gosec/internal/authfail	1.021s
+ok  	gosec/internal/cap	1.022s
+ok  	gosec/internal/cipher	1.014s
+ok  	gosec/internal/coredump	1.018s
+ok  	gosec/internal/devaccess	1.024s
+ok  	gosec/internal/entropy	1.022s
+ok  	gosec/internal/firewall	1.017s
+ok  	gosec/internal/integrity	1.022s
+ok  	gosec/internal/keyring	1.016s
+ok  	gosec/internal/label	1.016s
+ok  	gosec/internal/memlock	1.015s
+ok  	gosec/internal/perm	1.012s
+ok  	gosec/internal/privdrop	1.782s
+ok  	gosec/internal/ptrace	1.010s
+ok  	gosec/internal/quarantine	1.008s
+ok  	gosec/internal/seccomp	1.007s
+ok  	gosec/internal/token	1.008s
+ok  	gosec/internal/userns	1.007s

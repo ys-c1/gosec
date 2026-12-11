@@ -1,0 +1,137 @@
+{
+  "tool": "gosec-cmd/privdropcheck",
+  "generated_at": "2026-12-12T05:37:11+08:00",
+  "go_version": "go1.26.8",
+  "goos": "linux",
+  "goarch": "amd64",
+  "overall_pass": true,
+  "gate_count": 8,
+  "pass_count": 8,
+  "gates": [
+    {
+      "id": "order_correct",
+      "name": "降权顺序先组后用户",
+      "criterion": "所有改组步骤必须先于 setuid；规范序列 setgroups→setgid→setuid",
+      "pass": true,
+      "threshold": "正确序列 100% 通过；颠倒/缺步 100% 拒绝",
+      "measured": "合法序列 4 组通过、非法序列 6 组拒绝；Drop 实跑顺序=[setgroups setgid setuid]",
+      "metrics": {
+        "accepted_cases": 4,
+        "rejected_cases": 6
+      }
+    },
+    {
+      "id": "residual_zero",
+      "name": "残留特权为 0",
+      "criterion": "正确降权后 UID/GID/辅助组/能力与目标完全一致，残留列表为空",
+      "pass": true,
+      "threshold": "ResidualCount == 0；Verify.OK == true；CanRegainRoot == false",
+      "measured": "修复侧残留=0（uid=1000 gid=1000 groups=[1000] caps=0）；旧链路残留=3 被检出",
+      "metrics": {
+        "fixed_can_regain_root": false,
+        "fixed_matches_target": true,
+        "fixed_residual": 0,
+        "legacy_residual": 3
+      }
+    },
+    {
+      "id": "incident_300_reads",
+      "name": "300 次越权读事故",
+      "criterion": "旧顺序复现 300 次越权读；修复顺序越权读 0、300 次全拒绝",
+      "pass": true,
+      "threshold": "legacy unauthorized=300；fixed unauthorized=0/denied=300",
+      "measured": "旧链路: 放行 300、越权 300、拒绝 0、残留 3、EPERM 步骤 2；修复: 放行 0、越权 0、拒绝 300",
+      "metrics": {
+        "fixed_allowed": 0,
+        "fixed_denied": 300,
+        "fixed_unauthorized": 0,
+        "legacy_allowed": 300,
+        "legacy_denied": 0,
+        "legacy_eperm_steps": 2,
+        "legacy_residual": 3,
+        "legacy_unauthorized": 300
+      }
+    },
+    {
+      "id": "drop_latency_1ms",
+      "name": "降权耗时 ≤ 1ms",
+      "criterion": "规范 Drop 端到端单次 p95 ≤ 1ms；半降路径同量级",
+      "pass": true,
+      "threshold": "p95 \u003c= 1,000,000 ns",
+      "measured": "Drop median 615ns p95 1829ns p99 2443ns best 566ns；HalfDrop32 p95 8302ns（门槛 1,000,000ns，余量 547 倍）",
+      "metrics": {
+        "batch": 200,
+        "drop_best_ns": 566.1,
+        "drop_median_ns": 614.8,
+        "drop_p95_ns": 1829,
+        "drop_p99_ns": 2443.2,
+        "half_p95_ns": 8302,
+        "rounds": 1001,
+        "threshold_ns": 1000000
+      }
+    },
+    {
+      "id": "resident_memory_8mb",
+      "name": "常驻内存 ≤ 8MB",
+      "criterion": "组件观测集/GC 活堆与最小常驻探针 VmHWM 均 ≤ 8 MiB",
+      "pass": true,
+      "threshold": "HeapAlloc \u003c 8 MiB；resident-probe VmHWM \u003c= 8 MiB",
+      "measured": "观测集 10000 条 retained 1.831 MiB、门禁活堆 0.345 MiB；探针 VmRSS 3.953/VmHWM 4.074 MiB",
+      "metrics": {
+        "gate_heapalloc_mib": 0.345,
+        "limit_bytes": 8388608,
+        "observations": 10000,
+        "probe_heapalloc_mib": 0.321,
+        "probe_vmhwm_kb": 4172,
+        "probe_vmhwm_mib": 4.074,
+        "probe_vmrss_kb": 4048,
+        "retained_bytes": 1920000,
+        "retained_mib": 1.831
+      }
+    },
+    {
+      "id": "concurrent_consistency",
+      "name": "并发启动降权结果一致",
+      "criterion": "任意并发启动的最终凭据指纹/残留/读裁决完全相同，race 干净",
+      "pass": true,
+      "threshold": "8000 次启动指纹数=1；并发半降 1600 次指纹数=1；不一致 0",
+      "measured": "32 worker×250=8000 次启动指纹唯一（计数 8000）；16×100=1600 次并发半降指纹唯一；不一致 0",
+      "metrics": {
+        "fingerprint_kinds": 1,
+        "half_fingerprints": 1,
+        "half_launches": 1600,
+        "half_mismatches": 0,
+        "launches": 8000,
+        "mismatches": 0,
+        "race_verified_by": "scripts/verify_privdrop.sh -race"
+      }
+    },
+    {
+      "id": "half_drop_boundary",
+      "name": "只降一半边界不退化",
+      "criterion": "2 组最小对半与 64 组 32/32 精确；奇数/越界拒绝；保留组访问不丢",
+      "pass": true,
+      "threshold": "n=1/n=32 残留 0 且组集合精确；非法对半 ErrNotHalf；平均 \u003c 1ms",
+      "measured": "n=1（2 组）与 n=32（64 组 32/32）精确对半、残留 0；机密组拒绝/保留组可读；5 万次半降平均 994ns",
+      "metrics": {
+        "half_drop_avg_ns": 994,
+        "min_boundary_pairs": 1,
+        "perf_iterations": 50000,
+        "scale_pairs": 32,
+        "threshold_ns": 1000000
+      }
+    },
+    {
+      "id": "real_syscall_path",
+      "name": "真实 syscall 降权后端",
+      "criterion": "Linux 后端按规范顺序调用 setgroups/setgid/setuid 并回读复核",
+      "pass": true,
+      "threshold": "探针 pass=true（非 root 跳过 / root 真实降权复核通过）",
+      "measured": "非 root 环境（euid=1000）真实探针跳过；Linux 后端编译就绪，EPERM 规则由真实内核测试实测",
+      "metrics": {
+        "euid": 1000,
+        "skipped": true
+      }
+    }
+  ]
+}

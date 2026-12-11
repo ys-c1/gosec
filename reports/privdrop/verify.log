@@ -1,0 +1,78 @@
+
+==== [1/8] 环境与工具链 ====
+go version go1.26.8 linux/amd64
+Linux Linux 6.18.54.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct  6 19:13:07 UTC 2026 x86_64 GNU/Linux
+
+==== [2/8] gofmt 格式检查（无输出即合格） ====
+gofmt 全部合格
+
+==== [3/8] go vet 全仓库静态检查 ====
++ go vet ./...
+
+==== [4/8] 全仓库编译 ====
++ go build ./...
+
+==== [5/8] 全仓库单元测试（-count=1，20 个模块回归） ====
++ go test -count=1 ./...
+?   	gosec/cmd/privdropcheck	[no test files]
+?   	gosec/cmd/sec	[no test files]
+ok  	gosec/internal/aslr	0.003s
+ok  	gosec/internal/audit	0.005s
+ok  	gosec/internal/authfail	0.005s
+ok  	gosec/internal/cap	0.005s
+ok  	gosec/internal/cipher	0.003s
+ok  	gosec/internal/coredump	0.004s
+ok  	gosec/internal/devaccess	0.003s
+ok  	gosec/internal/entropy	0.002s
+ok  	gosec/internal/firewall	0.004s
+ok  	gosec/internal/integrity	0.004s
+ok  	gosec/internal/keyring	0.006s
+ok  	gosec/internal/label	0.002s
+ok  	gosec/internal/memlock	0.003s
+ok  	gosec/internal/perm	0.003s
+ok  	gosec/internal/privdrop	0.214s
+ok  	gosec/internal/ptrace	0.002s
+ok  	gosec/internal/quarantine	0.002s
+ok  	gosec/internal/seccomp	0.002s
+ok  	gosec/internal/token	0.002s
+ok  	gosec/internal/userns	0.001s
+
+==== [6/8] privdrop 包竞态检测（-race -count=1，并发一致性口径） ====
++ go test -race -count=1 ./internal/privdrop/
+ok  	gosec/internal/privdrop	1.747s
+
+==== [7/8] 基准（降权/复核/300 读/半降热路径） ====
++ go test -bench=Benchmark -run=^$ -benchtime=200ms ./internal/privdrop/
+goos: linux
+goarch: amd64
+pkg: gosec/internal/privdrop
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkDropCanonical-16       	  246336	       835.5 ns/op	    1616 B/op	      26 allocs/op
+BenchmarkVerifyFixed-16         	10607858	        22.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimulateReads300-16    	   39342	      6284 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHalfDropBoundary-16    	   44804	      5383 ns/op	   10609 B/op	      45 allocs/op
+PASS
+ok  	gosec/internal/privdrop	1.091s
+
+==== [8/8] 量化门禁 cmd/privdropcheck（写 accept.json/summary.json） ====
++ go run ./cmd/privdropcheck
+privdrop 降权验收量化门禁
+==========================
+[PASS] order_correct          门槛=正确序列 100% 通过；颠倒/缺步 100% 拒绝 实测=合法序列 4 组通过、非法序列 6 组拒绝；Drop 实跑顺序=[setgroups setgid setuid]
+[PASS] residual_zero          门槛=ResidualCount == 0；Verify.OK == true；CanRegainRoot == false 实测=修复侧残留=0（uid=1000 gid=1000 groups=[1000] caps=0）；旧链路残留=3 被检出
+[PASS] incident_300_reads     门槛=legacy unauthorized=300；fixed unauthorized=0/denied=300 实测=旧链路: 放行 300、越权 300、拒绝 0、残留 3、EPERM 步骤 2；修复: 放行 0、越权 0、拒绝 300
+[PASS] drop_latency_1ms       门槛=p95 <= 1,000,000 ns        实测=Drop median 615ns p95 1829ns p99 2443ns best 566ns；HalfDrop32 p95 8302ns（门槛 1,000,000ns，余量 547 倍）
+[PASS] resident_memory_8mb    门槛=HeapAlloc < 8 MiB；resident-probe VmHWM <= 8 MiB 实测=观测集 10000 条 retained 1.831 MiB、门禁活堆 0.345 MiB；探针 VmRSS 3.953/VmHWM 4.074 MiB
+[PASS] concurrent_consistency 门槛=8000 次启动指纹数=1；并发半降 1600 次指纹数=1；不一致 0 实测=32 worker×250=8000 次启动指纹唯一（计数 8000）；16×100=1600 次并发半降指纹唯一；不一致 0
+[PASS] half_drop_boundary     门槛=n=1/n=32 残留 0 且组集合精确；非法对半 ErrNotHalf；平均 < 1ms 实测=n=1（2 组）与 n=32（64 组 32/32）精确对半、残留 0；机密组拒绝/保留组可读；5 万次半降平均 994ns
+[PASS] real_syscall_path      门槛=探针 pass=true（非 root 跳过 / root 真实降权复核通过） 实测=非 root 环境（euid=1000）真实探针跳过；Linux 后端编译就绪，EPERM 规则由真实内核测试实测
+
+报告已写入 reports/privdrop/accept.json 与 reports/privdrop/summary.json
+总门禁 8/8 通过，overall_pass=true
+
+==== 门禁 JSON 结论 ====
+  "overall_pass": true,
+summary.json 中 pass=true 的门禁数: 8
+
+==== 全部验收步骤完成：PASS ====
+产物目录: /home/ys/feedback/uidreczz28kBqGTmpjL/reports/privdrop

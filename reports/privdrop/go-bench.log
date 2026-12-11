@@ -1,0 +1,11 @@
++ go test -bench=Benchmark -run=^$ -benchtime=200ms ./internal/privdrop/
+goos: linux
+goarch: amd64
+pkg: gosec/internal/privdrop
+cpu: 13th Gen Intel(R) Core(TM) i7-13620H
+BenchmarkDropCanonical-16       	  246336	       835.5 ns/op	    1616 B/op	      26 allocs/op
+BenchmarkVerifyFixed-16         	10607858	        22.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSimulateReads300-16    	   39342	      6284 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHalfDropBoundary-16    	   44804	      5383 ns/op	   10609 B/op	      45 allocs/op
+PASS
+ok  	gosec/internal/privdrop	1.091s

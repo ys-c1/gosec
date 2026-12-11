@@ -1,0 +1,58 @@
+{
+  "tool": "gosec-cmd/privdropcheck",
+  "generated_at": "2026-12-12T05:37:11+08:00",
+  "go_version": "go1.26.8",
+  "overall_pass": true,
+  "gate_count": 8,
+  "pass_count": 8,
+  "gates": [
+    {
+      "id": "order_correct",
+      "name": "降权顺序先组后用户",
+      "pass": true,
+      "measured": "合法序列 4 组通过、非法序列 6 组拒绝；Drop 实跑顺序=[setgroups setgid setuid]"
+    },
+    {
+      "id": "residual_zero",
+      "name": "残留特权为 0",
+      "pass": true,
+      "measured": "修复侧残留=0（uid=1000 gid=1000 groups=[1000] caps=0）；旧链路残留=3 被检出"
+    },
+    {
+      "id": "incident_300_reads",
+      "name": "300 次越权读事故",
+      "pass": true,
+      "measured": "旧链路: 放行 300、越权 300、拒绝 0、残留 3、EPERM 步骤 2；修复: 放行 0、越权 0、拒绝 300"
+    },
+    {
+      "id": "drop_latency_1ms",
+      "name": "降权耗时 ≤ 1ms",
+      "pass": true,
+      "measured": "Drop median 615ns p95 1829ns p99 2443ns best 566ns；HalfDrop32 p95 8302ns（门槛 1,000,000ns，余量 547 倍）"
+    },
+    {
+      "id": "resident_memory_8mb",
+      "name": "常驻内存 ≤ 8MB",
+      "pass": true,
+      "measured": "观测集 10000 条 retained 1.831 MiB、门禁活堆 0.345 MiB；探针 VmRSS 3.953/VmHWM 4.074 MiB"
+    },
+    {
+      "id": "concurrent_consistency",
+      "name": "并发启动降权结果一致",
+      "pass": true,
+      "measured": "32 worker×250=8000 次启动指纹唯一（计数 8000）；16×100=1600 次并发半降指纹唯一；不一致 0"
+    },
+    {
+      "id": "half_drop_boundary",
+      "name": "只降一半边界不退化",
+      "pass": true,
+      "measured": "n=1（2 组）与 n=32（64 组 32/32）精确对半、残留 0；机密组拒绝/保留组可读；5 万次半降平均 994ns"
+    },
+    {
+      "id": "real_syscall_path",
+      "name": "真实 syscall 降权后端",
+      "pass": true,
+      "measured": "非 root 环境（euid=1000）真实探针跳过；Linux 后端编译就绪，EPERM 规则由真实内核测试实测"
+    }
+  ]
+}
